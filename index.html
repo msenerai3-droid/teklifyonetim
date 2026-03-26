@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teklife Yönetim</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f172a;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f0f4f8;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+        }
+
+        .header {
+            background: linear-gradient(90deg, var(--primary) 0%, #1a2a4a 100%);
+            padding: 30px 40px;
+            color: white;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .header-content {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-icon {
+            font-size: 32px;
+            margin-right: 12px;
+            color: var(--accent);
+        }
+
+        .toolbar {
+            background: var(--surface);
+            padding: 20px 40px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--accent);
+            border: 1.5px solid var(--accent);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px 40px;
+            max-width: 100%;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #f8fafc;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-content {
+            padding: 0;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f1f5f9;
+            border-bottom: 2px solid var(--border);
+        }
+
+        th {
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .table-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.1);
+        }
+
+        .table-total {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .table-btn {
+            padding: 4px 8px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        .table-btn:hover {
+            background: #d32f2f;
+        }
+
+        .add-row-btn {
+            padding: 10px 16px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 16px 20px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .add-row-btn:hover {
+            background: #059669;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--surface);
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .summary-value {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 14px;
+        }
+
+        .grand-total-card {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a2a4a 100%);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .grand-total-header {
+            background: rgba(6, 182, 212, 0.15);
+            color: white;
+            padding: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .grand-total-header i {
+            color: var(--accent);
+            font-size: 20px;
+        }
+
+        .grand-total-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1px;
+            background: rgba(6, 182, 212, 0.1);
+            padding: 1px;
+        }
+
+        .grand-total-item {
+            background: var(--primary);
+            padding: 24px;
+            text-align: center;
+            border-right: 1px solid rgba(6, 182, 212, 0.1);
+        }
+
+        .grand-total-item:last-child {
+            border-right: none;
+        }
+
+        .grand-total-item.main {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(34, 211, 238, 0.1));
+            border-right: 2px solid var(--accent);
+        }
+
+        .grand-total-item.main:last-child {
+            border-right: 2px solid var(--accent);
+        }
+
+        .grand-total-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .grand-total-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            padding: 24px;
+            border-radius: 8px;
+            min-width: 300px;
+            box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header, .toolbar, .main {
+                padding: 15px 20px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <i class="fas fa-briefcase header-icon"></i>
+                <h1>Teklife Yönetim</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <button class="btn btn-primary" onclick="openNewQuoteModal()">
+            <i class="fas fa-plus-circle"></i> Yeni Teklif
+        </button>
+        <button class="btn btn-success" onclick="exportToPDF()">
+            <i class="fas fa-file-pdf"></i> PDF
+        </button>
+        <button class="btn btn-success" onclick="exportToExcel()">
+            <i class="fas fa-download"></i> Excel
+        </button>
+        <button class="btn btn-secondary" onclick="downloadJSON()">
+            <i class="fas fa-file-json"></i> JSON İndir
+        </button>
+        <button class="btn btn-secondary" onclick="loadFromJSON()">
+            <i class="fas fa-upload"></i> JSON Yükle
+        </button>
+        <button class="btn btn-danger" onclick="clearAllData()">
+            <i class="fas fa-trash"></i> Temizle
+        </button>
+    </div>
+
+    <div class="main" id="quotesContainer"></div>
+
+    <div class="modal" id="quoteModal">
+        <div class="modal-content">
+            <div class="modal-title">Yeni Teklif Oluştur</div>
+            <input type="text" class="modal-input" id="quoteTitle" placeholder="Teklif Başlığı">
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal()">İptal</button>
+                <button class="btn btn-primary" onclick="createQuote()">Oluştur</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-title">Onay</div>
+            <p id="confirmText" style="margin-bottom: 20px; color: var(--text-secondary);">Bu işlemi onaylamak istediğinize emin misiniz?</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal()">İptal</button>
+                <button class="btn btn-danger" onclick="confirmAction()">Onayla</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let quotes = [];
+        let pendingAction = null;
+
+        const DB_NAME = 'TeklifeDB';
+        const STORE_NAME = 'quotes';
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, 1);
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => resolve();
+                request.onupgradeneeded = (e) => {
+                    e.target.result.createObjectStore(STORE_NAME);
+                };
+            });
+        }
+
+        function saveData() {
+            const request = indexedDB.open(DB_NAME);
+            request.onsuccess = () => {
+                const db = request.result;
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(quotes, 'data');
+            };
+        }
+
+        function loadData() {
+            return new Promise((resolve) => {
+                const request = indexedDB.open(DB_NAME);
+                request.onsuccess = () => {
+                    const db = request.result;
+                    const tx = db.transaction(STORE_NAME);
+                    const getRequest = tx.objectStore(STORE_NAME).get('data');
+                    getRequest.onsuccess = () => {
+                        if (getRequest.result) {
+                            quotes = getRequest.result;
+                            render();
+                        }
+                        resolve();
+                    };
+                };
+            });
+        }
+
+        function openNewQuoteModal() {
+            document.getElementById('quoteTitle').value = '';
+            document.getElementById('quoteModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('quoteModal').classList.remove('active');
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+
+        function createQuote() {
+            const title = document.getElementById('quoteTitle').value.trim();
+            if (!title) {
+                showToast('✗ Başlık boş olamaz');
+                return;
+            }
+            quotes.push({
+                id: Date.now(),
+                title,
+                items: []
+            });
+            saveData();
+            render();
+            closeModal();
+            showToast('✓ Teklif oluşturuldu');
+        }
+
+        function deleteQuote(id) {
+            pendingAction = () => {
+                quotes = quotes.filter(q => q.id !== id);
+                saveData();
+                render();
+                closeModal();
+                showToast('✓ Teklif silindi');
+            };
+            document.getElementById('confirmText').textContent = 'Bu teklifi silmek istediğinize emin misiniz?';
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function addRowToQuote(quoteId) {
+            const quote = quotes.find(q => q.id === quoteId);
+            if (quote) {
+                quote.items.push({
+                    id: Date.now(),
+                    brand: '',
+                    material: '',
+                    quantity: 0,
+                    unit: 'Adet',
+                    unitPrice: 0,
+                    currency: 'TL'
+                });
+                saveData();
+                render();
+            }
+        }
+
+        function removeItem(quoteId, itemId) {
+            const quote = quotes.find(q => q.id === quoteId);
+            if (quote) {
+                quote.items = quote.items.filter(i => i.id !== itemId);
+                saveData();
+                render();
+            }
+        }
+
+        function updateItem(quoteId, itemId, field, value) {
+            const quote = quotes.find(q => q.id === quoteId);
+            const item = quote.items.find(i => i.id === itemId);
+            if (item) {
+                item[field] = field === 'quantity' || field === 'unitPrice' ? parseFloat(value) || 0 : value;
+                saveData();
+                render();
+            }
+        }
+
+        function getItemTotal(item) {
+            return (item.quantity * item.unitPrice).toFixed(2);
+        }
+
+        function getCurrencySymbol(currency) {
+            const symbols = { TL: '₺', USD: '$', EUR: '€', GBP: '£', JPY: '¥', CHF: 'CHF' };
+            return symbols[currency] || currency;
+        }
+
+        function getQuoteTotalByCurrency(quote) {
+            const totals = {};
+            quote.items.forEach(item => {
+                const total = item.quantity * item.unitPrice;
+                totals[item.currency] = (totals[item.currency] || 0) + total;
+            });
+            return totals;
+        }
+
+        function getGrandTotalSection() {
+            const grandTotals = {};
+            let totalItems = 0;
+            let totalQuotes = quotes.length;
+
+            quotes.forEach(quote => {
+                const totals = getQuoteTotalByCurrency(quote);
+                Object.entries(totals).forEach(([currency, total]) => {
+                    grandTotals[currency] = (grandTotals[currency] || 0) + total;
+                });
+                totalItems += quote.items.length;
+            });
+
+            return `
+                <div class="grand-total-card">
+                    <div class="grand-total-header">
+                        <i class="fas fa-chart-pie"></i> GENEL TOPLAM
+                    </div>
+                    <div class="grand-total-grid">
+                        <div class="grand-total-item main">
+                            <div class="grand-total-label">Teklif Sayısı</div>
+                            <div class="grand-total-value">${totalQuotes}</div>
+                        </div>
+                        <div class="grand-total-item main">
+                            <div class="grand-total-label">Toplam Kalem</div>
+                            <div class="grand-total-value">${totalItems}</div>
+                        </div>
+                        ${Object.entries(grandTotals).map(([currency, total]) => `
+                            <div class="grand-total-item">
+                                <div class="grand-total-label">${getCurrencySymbol(currency)} ${currency}</div>
+                                <div class="grand-total-value">${total.toFixed(2)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            const container = document.getElementById('quotesContainer');
+            container.innerHTML = quotes.length ? quotes.map(quote => {
+                const totals = getQuoteTotalByCurrency(quote);
+                const totalItems = quote.items.length;
+
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <span>${quote.title}</span>
+                            <button class="btn btn-danger" onclick="deleteQuote(${quote.id})">
+                                <i class="fas fa-trash"></i> Sil
+                            </button>
+                        </div>
+                        <div class="card-content">
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 5%;">S.No</th>
+                                            <th style="width: 7%;">Marka</th>
+                                            <th style="width: 27%;">Malzeme İçeriği</th>
+                                            <th style="width: 11%;">Miktar</th>
+                                            <th style="width: 11%;">Birim</th>
+                                            <th style="width: 11%;">Birim Fiyatı</th>
+                                            <th style="width: 9%;">Para Birimi</th>
+                                            <th style="width: 18%;">Toplam Fiyat</th>
+                                            <th style="width: 1%;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${quote.items.map((item, idx) => `
+                                            <tr>
+                                                <td>${idx + 1}</td>
+                                                <td>
+                                                    <input type="text" class="table-input" placeholder="Marka"
+                                                           value="${item.brand}"
+                                                           onchange="updateItem(${quote.id}, ${item.id}, 'brand', this.value)">
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="table-input" placeholder="Malzeme içeriği"
+                                                           value="${item.material}"
+                                                           onchange="updateItem(${quote.id}, ${item.id}, 'material', this.value)">
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="table-input" step="0.01"
+                                                           value="${item.quantity}"
+                                                           onchange="updateItem(${quote.id}, ${item.id}, 'quantity', this.value)">
+                                                </td>
+                                                <td>
+                                                    <select class="table-input"
+                                                            onchange="updateItem(${quote.id}, ${item.id}, 'unit', this.value)">
+                                                        <option value="Adet" ${item.unit === 'Adet' ? 'selected' : ''}>Adet</option>
+                                                        <option value="KG" ${item.unit === 'KG' ? 'selected' : ''}>KG</option>
+                                                        <option value="m²" ${item.unit === 'm²' ? 'selected' : ''}>m²</option>
+                                                        <option value="m" ${item.unit === 'm' ? 'selected' : ''}>m</option>
+                                                        <option value="Saat" ${item.unit === 'Saat' ? 'selected' : ''}>Saat</option>
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="table-input" step="0.01"
+                                                           value="${item.unitPrice}"
+                                                           onchange="updateItem(${quote.id}, ${item.id}, 'unitPrice', this.value)">
+                                                </td>
+                                                <td>
+                                                    <select class="table-input"
+                                                            onchange="updateItem(${quote.id}, ${item.id}, 'currency', this.value)">
+                                                        <option value="TL" ${item.currency === 'TL' ? 'selected' : ''}>TL</option>
+                                                        <option value="USD" ${item.currency === 'USD' ? 'selected' : ''}>USD</option>
+                                                        <option value="EUR" ${item.currency === 'EUR' ? 'selected' : ''}>EUR</option>
+                                                        <option value="GBP" ${item.currency === 'GBP' ? 'selected' : ''}>GBP</option>
+                                                        <option value="JPY" ${item.currency === 'JPY' ? 'selected' : ''}>JPY</option>
+                                                        <option value="CHF" ${item.currency === 'CHF' ? 'selected' : ''}>CHF</option>
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <div class="table-total">
+                                                        ${getCurrencySymbol(item.currency)} ${getItemTotal(item)}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <button class="table-btn" onclick="removeItem(${quote.id}, ${item.id})">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="add-row-btn" onclick="addRowToQuote(${quote.id})">
+                                <i class="fas fa-plus-circle"></i> Satır Ekle
+                            </button>
+                            <div class="summary">
+                                ${Object.entries(totals).map(([currency, total]) => `
+                                    <div class="summary-item">
+                                        <span class="summary-label">${getCurrencySymbol(currency)} ${currency}</span>
+                                        <span class="summary-value">${total.toFixed(2)}</span>
+                                    </div>
+                                `).join('')}
+                                <div class="summary-item">
+                                    <span class="summary-label">📦 Kalem Sayısı</span>
+                                    <span class="summary-value">${totalItems}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('') + getGrandTotalSection() : '<div style="text-align: center; padding: 40px; color: var(--text-secondary);">Henüz teklif yok. Yeni teklif oluşturun.</div>';
+        }
+
+        function exportToExcel() {
+            let html = '<table border="1" cellpadding="10">';
+            quotes.forEach(quote => {
+                html += `<tr style="background: #0f172a; color: white;"><td colspan="8" style="font-weight: bold;">${quote.title}</td></tr>`;
+                html += `<tr style="background: #e2e8f0;"><th>S.No</th><th>Marka</th><th>Malzeme İçeriği</th><th>Miktar</th><th>Birim</th><th>Birim Fiyatı</th><th>Para Birimi</th><th>Toplam Fiyat</th></tr>`;
+                quote.items.forEach((item, idx) => {
+                    html += `<tr><td>${idx + 1}</td><td>${item.brand}</td><td>${item.material}</td><td>${item.quantity}</td><td>${item.unit}</td><td>${item.unitPrice}</td><td>${item.currency}</td><td>${getCurrencySymbol(item.currency)} ${getItemTotal(item)}</td></tr>`;
+                });
+            });
+            html += '</table>';
+            const blob = new Blob(['\uFEFF<html><head><meta charset="UTF-8"></head><body>' + html + '</body></html>'], { type: 'application/vnd.ms-excel' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Teklifler_${new Date().toLocaleDateString('tr-TR')}.xls`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('✓ Excel indirildi');
+        }
+
+        function exportToPDF() {
+            if (quotes.length === 0) {
+                showToast('✗ PDF oluşturmak için teklif ekleyin');
+                return;
+            }
+
+            let htmlContent = `
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        * { margin: 0; padding: 0; box-sizing: border-box; }
+                        body { font-family: Arial, sans-serif; color: #333; }
+                        .header { background: #0f172a; color: white; padding: 20px; text-align: center; margin-bottom: 20px; border-bottom: 3px solid #06b6d4; }
+                        .header h1 { font-size: 24px; margin: 0; }
+                        .header p { font-size: 12px; margin: 5px 0 0 0; color: #ccc; }
+                        .quote-section { page-break-inside: avoid; margin-bottom: 30px; }
+                        .quote-title { background: #f1f5f9; padding: 12px 15px; font-weight: bold; font-size: 14px; margin-bottom: 10px; border-left: 4px solid #06b6d4; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 11px; }
+                        th { background: #e2e8f0; padding: 8px; text-align: left; font-weight: bold; border-bottom: 2px solid #cbd5e1; }
+                        td { padding: 8px; border-bottom: 1px solid #e2e8f0; }
+                        tbody tr:nth-child(even) { background: #f8fafc; }
+                        .summary-box { background: #f0f4f8; padding: 10px 15px; border-radius: 4px; margin-top: 10px; display: flex; gap: 20px; flex-wrap: wrap; }
+                        .summary-item { font-size: 12px; }
+                        .summary-label { color: #64748b; font-size: 10px; text-transform: uppercase; }
+                        .summary-value { color: #06b6d4; font-weight: bold; font-size: 14px; }
+                        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #64748b; text-align: center; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>📊 Teklife Yönetim Sistemi</h1>
+                        <p>Teklif Raporu - ${new Date().toLocaleDateString('tr-TR')}</p>
+                    </div>
+            `;
+
+            quotes.forEach((quote, quoteIdx) => {
+                const totals = getQuoteTotalByCurrency(quote);
+                const totalItems = quote.items.length;
+
+                htmlContent += `
+                    <div class="quote-section">
+                        <div class="quote-title">${quoteIdx + 1}. ${quote.title}</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 5%;">No</th>
+                                    <th style="width: 7%;">Marka</th>
+                                    <th style="width: 27%;">Malzeme İçeriği</th>
+                                    <th style="width: 11%;">Miktar</th>
+                                    <th style="width: 11%;">Birim</th>
+                                    <th style="width: 11%;">Birim Fiyatı</th>
+                                    <th style="width: 9%;">Para Birimi</th>
+                                    <th style="width: 19%;">Toplam</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                quote.items.forEach((item, idx) => {
+                    htmlContent += `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td>${item.brand || '-'}</td>
+                            <td>${item.material || '-'}</td>
+                            <td>${item.quantity}</td>
+                            <td>${item.unit}</td>
+                            <td>${item.unitPrice.toFixed(2)}</td>
+                            <td>${item.currency}</td>
+                            <td>${getCurrencySymbol(item.currency)} ${getItemTotal(item)}</td>
+                        </tr>
+                    `;
+                });
+
+                htmlContent += `
+                            </tbody>
+                        </table>
+                        <div class="summary-box">
+                `;
+
+                Object.entries(totals).forEach(([currency, total]) => {
+                    htmlContent += `
+                        <div class="summary-item">
+                            <div class="summary-label">${currency}</div>
+                            <div class="summary-value">${getCurrencySymbol(currency)} ${total.toFixed(2)}</div>
+                        </div>
+                    `;
+                });
+
+                htmlContent += `
+                            <div class="summary-item">
+                                <div class="summary-label">Kalem Sayısı</div>
+                                <div class="summary-value">${totalItems}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            htmlContent += `
+                    <div class="footer">
+                        <p>Bu belge otomatik olarak oluşturulmuştur. © ${new Date().getFullYear()} Teklife Yönetim Sistemi</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const element = document.createElement('div');
+            element.innerHTML = htmlContent;
+
+            const opt = {
+                margin: 10,
+                filename: `Teklifler_${new Date().toLocaleDateString('tr-TR')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+            showToast('✓ PDF indirildi');
+        }
+
+        function downloadJSON() {
+            const blob = new Blob([JSON.stringify(quotes, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Teklifler_${new Date().toLocaleDateString('tr-TR')}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('✓ JSON indirildi');
+        }
+
+        function loadFromJSON() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        quotes = JSON.parse(event.target.result);
+                        saveData();
+                        render();
+                        showToast('✓ Veriler yüklendi');
+                    } catch {
+                        showToast('✗ Dosya formatı hatalı');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function clearAllData() {
+            pendingAction = () => {
+                quotes = [];
+                saveData();
+                render();
+                closeModal();
+                showToast('✓ Tüm veriler silindi');
+            };
+            document.getElementById('confirmText').textContent = 'Tüm verileri silmek istediğinize emin misiniz? Bu işlem geri alınamaz!';
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function confirmAction() {
+            if (pendingAction) {
+                pendingAction();
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        window.addEventListener('load', async () => {
+            try {
+                await initDB();
+                await loadData();
+            } catch (error) {
+                console.error('Hata:', error);
+                showToast('✗ Veritabanı hatası');
+            }
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (quotes.some(q => q.items.some(i => i.brand || i.material || i.quantity || i.unitPrice))) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
